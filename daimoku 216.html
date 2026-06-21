@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0c0a1c">
+<title>Daimoku · Nam-myoho-renge-kyo</title>
+<link id="manifestLink" rel="manifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daimoku">
+<link id="appleIcon" rel="apple-touch-icon">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 90% at 50% -10%, #2a2150 0%, #181230 45%, #0c0a1c 100%);
+    background-attachment: fixed;
+    color: #f5efe2; min-height: 100vh;
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 27rem; padding: 1.25rem 1.1rem 2rem; display: flex; flex-direction: column; min-height: 100vh; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  button { font-family: inherit; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .focus:focus-visible { outline: 2px solid #f3c258; outline-offset: 2px; }
+  .muted { color: #9990c4; }
+
+  /* Header */
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .25rem; }
+  .brand { font-size: 1.15rem; letter-spacing: .02em; }
+  .brand-sub { font-size: .7rem; color: #a79fd0; letter-spacing: .18em; text-transform: uppercase; }
+  .seg { display: flex; background: rgba(255,255,255,.06); border-radius: 999px; padding: 3px; }
+  .seg button { display:flex; align-items:center; gap:5px; border:none; cursor:pointer; padding:.4rem .75rem; border-radius:999px; font-size:.8rem; font-weight:600; background:transparent; color:#cfc8ea; transition:all .2s; }
+  .seg button.on { background: rgba(243,194,88,.18); color:#f3c258; }
+
+  /* Profile chip */
+  .who { display:flex; align-items:center; gap:8px; margin: 10px 0 2px; }
+  .who .avatar { width: 30px; height: 30px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; color:#2a1f08; }
+  .who .name { font-weight:600; font-size:.95rem; }
+  .who .switch { margin-left:auto; border:none; background:rgba(255,255,255,.06); color:#cfc8ea; cursor:pointer; font-size:.74rem; font-weight:600; padding:.4rem .7rem; border-radius:999px; }
+
+  /* Ring */
+  .ringbox { position: relative; width: 100%; aspect-ratio: 1/1; margin: .4rem 0 .25rem; }
+  .glow { position:absolute; inset:0; margin:auto; width:46%; height:46%; border-radius:50%;
+    background: radial-gradient(circle, rgba(243,194,88,.9) 0%, rgba(244,150,170,.5) 45%, rgba(243,194,88,0) 72%);
+    filter: blur(26px); pointer-events:none; transition: transform .12s linear, opacity .12s linear; }
+  .tapring { position:absolute; inset:0; margin:auto; width:70%; height:70%; border-radius:50%; border:2px solid rgba(243,194,88,.5); pointer-events:none; }
+  .ringbtn { position:absolute; inset:0; width:100%; height:100%; background:transparent; border:none; padding:0; }
+  .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+  .status { font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; color:#9990c4; margin-bottom:4px; transition:color .2s; }
+  .count { font-size:3.9rem; font-weight:300; line-height:1; letter-spacing:-.02em; }
+  .count-cap { font-style:italic; font-size:.85rem; color:#cfc8ea; margin-top:6px; }
+  .goal-line { font-size:.72rem; color:#9990c4; margin-top:6px; }
+
+  /* Stats */
+  .stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:.4rem 0 1rem; }
+  .stat { background:rgba(255,255,255,.045); border-radius:14px; padding:.6rem .5rem; text-align:center; }
+  .stat .v { font-size:1.15rem; font-weight:600; }
+  .stat .k { font-size:.62rem; color:#9990c4; letter-spacing:.06em; text-transform:uppercase; }
+  .stat .k span { opacity:.6; }
+
+  .err { background:rgba(248,166,192,.12); border:1px solid rgba(248,166,192,.3); color:#f8c4d4; border-radius:12px; padding:.7rem .8rem; font-size:.8rem; margin-bottom:.9rem; line-height:1.4; }
+
+  .primary { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:1rem; border-radius:18px; border:none; cursor:pointer; font-size:1.05rem; font-weight:600; transition:all .2s;
+    background: linear-gradient(180deg, #f3c258, #e0a233); color:#2a1f08; box-shadow:0 6px 24px rgba(224,162,51,.35); }
+  .primary.paused { background: rgba(255,255,255,.08); color:#f5efe2; box-shadow:none; }
+
+  .row { display:flex; gap:8px; margin-top:10px; }
+  .sec { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; padding:.7rem; border-radius:14px; border:none; cursor:pointer; background:rgba(255,255,255,.06); color:#cfc8ea; font-size:.85rem; font-weight:600; }
+  .sec.icon { flex:0 0 auto; width:46px; }
+  .sec.on { background:rgba(243,194,88,.16); color:#f3c258; }
+
+  /* Panels */
+  .panel { margin-top:12px; background:rgba(255,255,255,.04); border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:1.1rem; }
+  .lrow { display:flex; align-items:center; justify-content:space-between; font-size:.82rem; font-weight:600; color:#f5efe2; }
+  .hint { font-size:.7rem; color:#9990c4; margin-top:5px; line-height:1.4; }
+  input[type=range].rng { -webkit-appearance:none; appearance:none; width:100%; height:4px; border-radius:999px; background:rgba(255,255,255,.12); outline:none; }
+  input[type=range].rng::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:#f3c258; cursor:pointer; box-shadow:0 0 10px rgba(243,194,88,.6); }
+  input[type=range].rng::-moz-range-thumb { width:18px; height:18px; border:none; border-radius:50%; background:#f3c258; cursor:pointer; }
+  .meter { position:relative; height:8px; background:rgba(255,255,255,.08); border-radius:999px; margin:6px 0 10px; overflow:hidden; }
+  .meter .fill { position:absolute; left:0; top:0; bottom:0; background:rgba(243,194,88,.5); transition:width .08s; }
+  .meter .thr { position:absolute; top:-2px; bottom:-2px; width:2px; background:#f5efe2; }
+  .miniseg { display:flex; background:rgba(255,255,255,.06); border-radius:999px; padding:2px; }
+  .miniseg button { border:none; cursor:pointer; padding:.25rem .6rem; border-radius:999px; font-size:.72rem; font-weight:600; background:transparent; color:#cfc8ea; }
+  .miniseg button.on { background:rgba(243,194,88,.18); color:#f3c258; }
+  .chip { border:none; cursor:pointer; padding:.4rem .7rem; border-radius:10px; font-size:.78rem; font-weight:600; background:rgba(255,255,255,.06); color:#cfc8ea; }
+  .chip.on { background:rgba(243,194,88,.18); color:#f3c258; }
+
+  /* Record */
+  .record { margin-top:14px; background:rgba(255,255,255,.035); border-radius:16px; overflow:hidden; }
+  .rtop { display:flex; align-items:center; gap:8px; padding:.8rem .9rem; }
+  .rtop .grp { flex:1; display:flex; gap:16px; flex-wrap:wrap; }
+  .slabel { font-size:.6rem; color:#9990c4; text-transform:uppercase; letter-spacing:.08em; }
+  .sval { font-weight:600; font-size:1.05rem; }
+  .bank { display:flex; align-items:center; gap:6px; border:none; cursor:pointer; padding:.5rem .75rem; border-radius:10px; font-size:.78rem; font-weight:600; background:rgba(243,194,88,.16); color:#f3c258; }
+  .bank:disabled { background:rgba(255,255,255,.05); color:#6f679a; cursor:not-allowed; }
+  .rtoggle { width:100%; display:flex; align-items:center; justify-content:center; gap:6px; border:none; border-top:1px solid rgba(255,255,255,.06); background:transparent; color:#cfc8ea; cursor:pointer; padding:.55rem; font-size:.76rem; font-weight:600; }
+  .conv { background:rgba(243,194,88,.07); border:1px solid rgba(243,194,88,.18); border-radius:12px; padding:.8rem; margin:0 .9rem 10px; }
+  .step { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; border:none; cursor:pointer; background:rgba(255,255,255,.08); color:#f5efe2; }
+  .hist-h { font-size:.66rem; color:#9990c4; text-transform:uppercase; letter-spacing:.08em; margin:0 .9rem 6px; }
+  .hist-row { display:flex; align-items:center; justify-content:space-between; padding:.45rem .9rem; }
+  .hist-row + .hist-row { border-top:1px solid rgba(255,255,255,.05); }
+
+  .foot { font-size:.66rem; color:#6f679a; text-align:center; margin-top:18px; line-height:1.5; }
+  .hidden { display:none !important; }
+
+  /* Onboarding / profile picker overlay */
+  .overlay { position:fixed; inset:0; background:rgba(8,6,18,.78); backdrop-filter: blur(6px); display:flex; align-items:center; justify-content:center; padding:1.2rem; z-index:50; }
+  .card { width:100%; max-width:24rem; background:linear-gradient(180deg,#221b42,#161029); border:1px solid rgba(255,255,255,.08); border-radius:22px; padding:1.6rem 1.3rem; }
+  .card h1 { font-size:1.3rem; margin:0 0 .2rem; }
+  .card .lead { font-size:.85rem; color:#bcb4e0; margin:0 0 1.2rem; line-height:1.5; }
+  .field { display:flex; gap:8px; }
+  .field input { flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:#f5efe2; border-radius:12px; padding:.8rem .9rem; font-size:1rem; outline:none; }
+  .field input:focus { border-color:#f3c258; }
+  .go { border:none; cursor:pointer; padding:0 1.1rem; border-radius:12px; font-weight:700; background:linear-gradient(180deg,#f3c258,#e0a233); color:#2a1f08; }
+  .go:disabled { opacity:.45; cursor:not-allowed; }
+  .people { margin-top:1.1rem; display:flex; flex-direction:column; gap:8px; max-height:40vh; overflow:auto; }
+  .person { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:.6rem .7rem; cursor:pointer; }
+  .person .avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:#2a1f08; }
+  .person .pname { font-weight:600; }
+  .person .pmeta { font-size:.7rem; color:#9990c4; }
+  .person .del { margin-left:auto; border:none; background:transparent; color:#6f679a; cursor:pointer; font-size:.72rem; padding:.3rem .4rem; }
+  .divider { text-align:center; font-size:.7rem; color:#6f679a; margin:1.1rem 0 .3rem; letter-spacing:.1em; text-transform:uppercase; }
+
+  @media (prefers-reduced-motion: reduce) { .bead-current { animation:none !important; opacity:1 !important; } }
+  @keyframes beadPulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+  @keyframes tapRingAnim { 0%{transform:scale(.92);opacity:.9} 100%{transform:scale(1.18);opacity:0} }
+  .bead-current { animation: beadPulse 1.4s ease-in-out infinite; }
+  svg { display:block; width:100%; height:100%; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-hidden="true">
+
+  <div class="head">
+    <div>
+      <div class="serif brand">Daimoku</div>
+      <div class="brand-sub">Nam-myoho-renge-kyo</div>
+    </div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="auto" class="on focus">🎙 Listen</button>
+      <button data-mode="tap" class="focus">✋ Tap</button>
+    </div>
+  </div>
+
+  <div id="installBar" class="hidden" style="display:flex;align-items:center;gap:8px;background:rgba(243,194,88,.1);border:1px solid rgba(243,194,88,.25);border-radius:12px;padding:.55rem .7rem;margin-top:10px;font-size:.78rem">
+    <span id="installText" style="flex:1;color:#f3d79a;line-height:1.35">Install Daimoku to your home screen</span>
+    <button id="installBtn" class="focus" style="border:none;cursor:pointer;background:linear-gradient(180deg,#f3c258,#e0a233);color:#2a1f08;font-weight:700;padding:.4rem .7rem;border-radius:8px;font-size:.76rem">Install</button>
+    <button id="installClose" class="focus" aria-label="Dismiss" style="border:none;background:transparent;color:#9990c4;cursor:pointer;font-size:1.1rem;padding:0 .2rem;line-height:1">×</button>
+  </div>
+
+  <div class="who">
+    <div class="avatar" id="whoAvatar">–</div>
+    <div class="name" id="whoName">—</div>
+    <button class="switch focus" id="switchBtn">Switch person</button>
+  </div>
+
+  <div class="ringbox">
+    <div class="glow" id="glow"></div>
+    <div class="tapring hidden" id="tapring"></div>
+    <button class="ringbtn focus" id="ringBtn" disabled aria-label="Daimoku count">
+      <svg viewBox="0 0 300 300" id="ring"></svg>
+    </button>
+    <div class="center">
+      <div class="status" id="statusEl">Paused</div>
+      <div class="count tnum" id="countEl">0</div>
+      <div class="serif count-cap">daimoku</div>
+      <div class="goal-line hidden" id="goalLine"></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v tnum" id="roundsEl">0</div><div class="k">Rounds <span>of 108</span></div></div>
+    <div class="stat"><div class="v tnum" id="paceEl">60</div><div class="k">Pace <span>/ min</span></div></div>
+    <div class="stat"><div class="v tnum" id="timeEl">0:00</div><div class="k">Time <span>mm:ss</span></div></div>
+  </div>
+
+  <div class="err hidden" id="errEl"></div>
+
+  <button class="primary focus" id="primaryBtn">▶ Start chanting</button>
+
+  <div class="row">
+    <button class="sec focus" id="minusBtn">– 1</button>
+    <button class="sec focus" id="resetBtn">↺ Reset</button>
+    <button class="sec focus" id="plusBtn">+ 1</button>
+    <button class="sec icon focus" id="tuneBtn" aria-label="Tune">⚙</button>
+  </div>
+
+  <div class="panel hidden" id="tunePanel">
+    <div>
+      <div class="lrow"><span>Mic sensitivity</span><span class="muted" id="sensState">quiet</span></div>
+      <div class="meter"><div class="fill" id="meterFill"></div><div class="thr" id="meterThr"></div></div>
+      <input type="range" class="rng" id="sensRng" min="0.02" max="0.6" step="0.01" value="0.15">
+      <div class="hint">The white line is the threshold. Set it just above your room's noise so the bar fills only when you chant.</div>
+    </div>
+    <div>
+      <div class="lrow"><span>Pace</span>
+        <div class="miniseg" id="paceSeg">
+          <button data-pace="auto" class="on">auto</button>
+          <button data-pace="manual">manual</button>
+        </div>
+      </div>
+      <div id="manualWrap" class="hidden" style="margin-top:8px">
+        <input type="range" class="rng" id="manualRng" min="30" max="120" step="1" value="60">
+        <div class="hint" id="manualHint">60 repetitions per minute. Lock this if the room is noisy and auto-pace drifts.</div>
+      </div>
+      <div class="hint" id="autoHint" style="margin-top:6px">The app finds your rhythm automatically from the sound.</div>
+    </div>
+    <div>
+      <div class="lrow"><span>Target</span><button id="goalClear" class="hidden" style="border:none;background:transparent;color:#9990c4;cursor:pointer;font-size:.72rem">clear</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" id="goalChips"></div>
+    </div>
+  </div>
+
+  <div class="record" id="recordBox">
+    <div class="rtop">
+      <div class="grp">
+        <div><div class="slabel">Today</div><div class="sval tnum" id="rToday">0</div></div>
+        <div><div class="slabel">Lifelong</div><div class="sval tnum" id="rAll">0</div></div>
+        <div><div class="slabel">Chanted</div><div class="sval tnum" id="rTime" style="color:#f3c258">0m</div></div>
+      </div>
+      <button class="bank focus" id="bankBtn" disabled>💾 Bank</button>
+    </div>
+    <button class="rtoggle focus" id="recToggle">🕐 Time &amp; history ▾</button>
+    <div id="recDetail" class="hidden">
+      <div class="conv">
+        <div style="font-size:.72rem;color:#cfc8ea;margin-bottom:8px" id="convLabel">Time for 0 daimoku at this pace:</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="step focus" id="convMinus">–</button>
+            <div style="text-align:center;min-width:56px">
+              <div style="font-weight:700" class="tnum" id="convPace">60</div>
+              <div style="font-size:.6rem;color:#9990c4">per min</div>
+            </div>
+            <button class="step focus" id="convPlus">+</button>
+          </div>
+          <div style="font-size:1.55rem;font-weight:300;color:#f3c258" class="tnum" id="convOut">0m</div>
+        </div>
+        <div class="hint" id="convNote" style="margin-top:8px"></div>
+      </div>
+      <div class="hist-h">Recent sessions</div>
+      <div id="histList"></div>
+      <div style="padding:.2rem .9rem .9rem"><button id="exportBtn" style="border:none;background:rgba(255,255,255,.06);color:#cfc8ea;cursor:pointer;font-size:.74rem;font-weight:600;padding:.5rem .8rem;border-radius:10px">⤓ Export my record (.json)</button></div>
+    </div>
+  </div>
+
+  <div style="flex:1"></div>
+  <div class="foot">Listen mode counts by rhythm, not words — an estimate. Use the dial and the ±1 buttons to keep it honest.<br><span id="storeNote"></span></div>
+</div>
+
+<!-- Profile overlay -->
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 class="serif">Welcome</h1>
+    <p class="lead">A quiet place to count your Daimoku. Enter a name to keep your own running record — each person on this device keeps theirs separately.</p>
+    <div class="field">
+      <input id="nameInput" type="text" placeholder="Your name" autocomplete="off" maxlength="24">
+      <button class="go" id="createBtn" disabled>Begin</button>
+    </div>
+    <div id="peopleSection" class="hidden">
+      <div class="divider">or continue as</div>
+      <div class="people" id="peopleList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- storage (localStorage; degrades to memory) ----------
+  var KEY = "daimoku_v2";
+  var memFallback = {};
+  var hasLS = (function () { try { var k="__t"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; } catch (e) { return false; } })();
+  function loadAll() {
+    try { if (hasLS) { var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : {}; } return memFallback; }
+    catch (e) { return memFallback; }
+  }
+  function saveAll(obj) {
+    try { if (hasLS) localStorage.setItem(KEY, JSON.stringify(obj)); else memFallback = obj; } catch (e) { memFallback = obj; }
+  }
+  var DB = loadAll();
+  if (!DB.people) DB = { people: {}, last: null };
+
+  // ---------- helpers ----------
+  var BEADS = 108, RING_R = 122, GOAL_R = 138, CENTER = 150;
+  var PRESETS = [108, 1000, 3000, 10000];
+  var COLORS = ["#f3c258","#f8a6c0","#7fd1c0","#9db8f5","#e3a3f5","#f5b88a"];
+  function colorFor(name) { var h=0; for (var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0; return COLORS[h%COLORS.length]; }
+  function initial(name) { return (name.trim()[0] || "?").toUpperCase(); }
+  function fmtTime(s){ var m=Math.floor(s/60), ss=s%60; return m+":"+(ss<10?"0":"")+ss; }
+  function fmtHM(sec){ sec=Math.max(0,Math.round(sec)); var h=Math.floor(sec/3600), m=Math.round((sec%3600)/60); if(h>0) return h+"h "+m+"m"; if(m>0) return m+"m"; return sec+"s"; }
+  function sessDur(s){ return (s.activeSec!=null? s.activeSec : s.durationSec) || 0; }
+  function todayKey(){ return new Date().toISOString().slice(0,10); }
+  function el(id){ return document.getElementById(id); }
+
+  // ---------- app state ----------
+  var user = null;                 // current profile name
+  var mode = "auto";
+  var running = false, calibrating = false;
+  var sensitivity = 0.15, paceMode = "auto", manualTempo = 60, goal = 0;
+  var convPace = null;
+
+  var countF = 0, level = 0, tempo = 60, voice = false, activeChant = 0;
+  var env = [], lastT = 0, calibUntil = 0, calibSamples = [], lastEst = 0;
+  var sessionStart = 0, elapsedBase = 0, tapTimes = [];
+  var audioCtx = null, analyser = null, stream = null, raf = 0, data = null;
+
+  function profile() { return DB.people[user] || { sessions: [] }; }
+  function setProfile(p) { DB.people[user] = p; DB.last = user; saveAll(DB); }
+
+  function summarize() {
+    var ss = profile().sessions || [];
+    var tk = todayKey();
+    return {
+      today: ss.filter(function(s){return s.date===tk;}).reduce(function(a,s){return a+(s.count||0);},0),
+      all: ss.reduce(function(a,s){return a+(s.count||0);},0),
+      measuredSec: ss.reduce(function(a,s){return a+sessDur(s);},0),
+      recent: ss.slice(-6).reverse()
+    };
+  }
+
+  // ---------- ring build ----------
+  var beadPos = [];
+  (function(){ for (var i=0;i<BEADS;i++){ var a=(-90+i*(360/BEADS))*Math.PI/180; beadPos.push({x:CENTER+RING_R*Math.cos(a), y:CENTER+RING_R*Math.sin(a)}); } })();
+  var ringSVG = el("ring");
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var goalTrack, goalArc, beadEls = [];
+  (function buildRing(){
+    goalTrack = document.createElementNS(SVGNS,"circle");
+    goalTrack.setAttribute("cx",CENTER); goalTrack.setAttribute("cy",CENTER); goalTrack.setAttribute("r",GOAL_R);
+    goalTrack.setAttribute("fill","none"); goalTrack.setAttribute("stroke","rgba(255,255,255,.06)"); goalTrack.setAttribute("stroke-width","2.5");
+    goalArc = document.createElementNS(SVGNS,"circle");
+    goalArc.setAttribute("cx",CENTER); goalArc.setAttribute("cy",CENTER); goalArc.setAttribute("r",GOAL_R);
+    goalArc.setAttribute("fill","none"); goalArc.setAttribute("stroke","#f3c258"); goalArc.setAttribute("stroke-width","2.5");
+    goalArc.setAttribute("stroke-linecap","round"); goalArc.setAttribute("pathLength","1");
+    goalArc.setAttribute("transform","rotate(-90 "+CENTER+" "+CENTER+")");
+    goalArc.style.transition = "stroke-dasharray .3s";
+    ringSVG.appendChild(goalTrack); ringSVG.appendChild(goalArc);
+    for (var i=0;i<BEADS;i++){
+      var c = document.createElementNS(SVGNS,"circle");
+      c.setAttribute("cx",beadPos[i].x); c.setAttribute("cy",beadPos[i].y); c.setAttribute("r",3.4);
+      c.setAttribute("fill","rgba(255,255,255,.10)");
+      c.style.transition = "fill .25s, r .25s";
+      ringSVG.appendChild(c); beadEls.push(c);
+    }
+  })();
+
+  function renderRing(count) {
+    var inRound = count % BEADS;
+    for (var i=0;i<BEADS;i++){
+      var c = beadEls[i];
+      var filled = i < inRound;
+      var isCurrent = running && i === inRound && inRound < BEADS;
+      if (filled) {
+        c.setAttribute("fill","#f3c258"); c.setAttribute("r",4.6);
+        c.setAttribute("stroke","rgba(243,194,88,.35)"); c.setAttribute("stroke-width","4");
+        c.style.filter = "drop-shadow(0 0 3px rgba(243,194,88,.7))"; c.classList.remove("bead-current");
+      } else if (isCurrent) {
+        c.setAttribute("fill","#f8a6c0"); c.setAttribute("r",4.6);
+        c.removeAttribute("stroke"); c.style.filter="none"; c.classList.add("bead-current");
+      } else {
+        c.setAttribute("fill","rgba(255,255,255,.10)"); c.setAttribute("r",3.4);
+        c.removeAttribute("stroke"); c.style.filter="none"; c.classList.remove("bead-current");
+      }
+    }
+    if (goal > 0) {
+      var frac = Math.min(1, count/goal);
+      goalTrack.style.display=""; goalArc.style.display="";
+      goalArc.setAttribute("stroke-dasharray", frac+" 1");
+    } else { goalTrack.style.display="none"; goalArc.style.display="none"; }
+  }
+
+  // ---------- tempo estimation ----------
+  function estimateTempo(now) {
+    if (env.length < 24) return null;
+    var dt=0.02, span=5.0, N=Math.floor(span/dt);
+    var s = new Float32Array(N), tStart = now-span, j=0;
+    for (var i=0;i<N;i++){ var t=tStart+i*dt; while (j<env.length-1 && env[j+1].t<t) j++; s[i]= env[j]? env[j].v : 0; }
+    var mean=0; for (i=0;i<N;i++) mean+=s[i]; mean/=N;
+    var energy=0; for (i=0;i<N;i++){ s[i]-=mean; energy+=s[i]*s[i]; }
+    if (energy<1e-5) return null;
+    var minLag=Math.floor(0.5/dt), maxLag=Math.min(Math.floor(1.8/dt),N-1), bestLag=-1, bestCorr=0;
+    for (var lag=minLag; lag<=maxLag; lag++){ var corr=0; for (i=0;i+lag<N;i++) corr+=s[i]*s[i+lag]; corr/=energy; if (corr>bestCorr){bestCorr=corr;bestLag=lag;} }
+    if (bestLag<0 || bestCorr<0.2) return null;
+    return { tempo: 60/(bestLag*dt) };
+  }
+
+  // ---------- audio ----------
+  function loop() {
+    if (!audioCtx || !analyser) return;
+    var now = audioCtx.currentTime;
+    var dt = Math.max(0, now-lastT); lastT = now;
+    analyser.getFloatTimeDomainData(data);
+    var sum=0; for (var i=0;i<data.length;i++) sum+=data[i]*data[i];
+    var rms = Math.sqrt(sum/data.length);
+    var inst = Math.min(1, rms*7);
+    level = level*0.6 + inst*0.4;
+    env.push({t:now, v:level});
+    var cutoff = now-6; while (env.length && env[0].t<cutoff) env.shift();
+
+    if (now < calibUntil) { calibSamples.push(level); raf=requestAnimationFrame(loop); return; }
+    if (calibSamples.length) {
+      var avg=0, peak=0; for (i=0;i<calibSamples.length;i++){ avg+=calibSamples[i]; if (calibSamples[i]>peak) peak=calibSamples[i]; }
+      avg/=calibSamples.length;
+      var thr = Math.min(0.5, Math.max(0.08, peak*1.6, avg+0.06));
+      sensitivity = thr; el("sensRng").value = thr.toFixed(2);
+      calibSamples = []; calibrating = false;
+    }
+    if (paceMode==="auto" && now-lastEst>0.4) { lastEst=now; var es=estimateTempo(now); if (es) tempo=Math.min(120,Math.max(30, tempo*0.7+es.tempo*0.3)); }
+    else if (paceMode==="manual") tempo = manualTempo;
+
+    var active = level > sensitivity;
+    voice = active;
+    if (active) { countF += dt*(tempo/60); activeChant += dt; }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function startAudio() {
+    return new Promise(function(resolve){
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showErr("This browser blocks microphone access. Use Tap mode, or open the app from an https link."); failStart(); return resolve(false); }
+      navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } })
+      .then(function(st){
+        stream = st;
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        var src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+        src.connect(analyser);
+        data = new Float32Array(analyser.fftSize);
+        env=[]; lastT=audioCtx.currentTime; lastEst=audioCtx.currentTime;
+        calibUntil = audioCtx.currentTime+1.2; calibSamples=[]; calibrating=true;
+        hideErr();
+        raf = requestAnimationFrame(loop);
+        resolve(true);
+      })
+      .catch(function(){
+        showErr("I couldn't reach the microphone. Allow mic access for this page, then press Start again — or switch to Tap and count by tapping the ring.");
+        failStart(); resolve(false);
+      });
+    });
+  }
+  function failStart(){ running=false; sessionStart=0; renderControls(); }
+  function stopAudio() {
+    cancelAnimationFrame(raf);
+    if (stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+    if (audioCtx){ try{audioCtx.close();}catch(e){} audioCtx=null; }
+    analyser=null; voice=false; level=0; calibrating=false;
+  }
+
+  // ---------- elapsed ----------
+  function elapsedMs(){ var ms=elapsedBase; if (running && sessionStart) ms += performance.now()-sessionStart; return ms; }
+
+  // ---------- actions ----------
+  function toggleRun(){
+    if (running) {
+      elapsedBase = elapsedMs(); running=false; sessionStart=0;
+      if (mode==="auto") stopAudio(); renderControls();
+    } else {
+      if (Math.floor(countF)===0 && elapsedBase===0) activeChant=0;
+      sessionStart = performance.now(); running=true; renderControls();
+      if (mode==="auto") startAudio();
+    }
+  }
+  function handleTap(){
+    if (mode!=="tap") return;
+    if (!running){ sessionStart=performance.now(); running=true; renderControls(); }
+    countF = Math.floor(countF)+1;
+    var now=performance.now(); tapTimes.push(now); while (tapTimes.length>6) tapTimes.shift();
+    if (tapTimes.length>=2){ var iv=[]; for (var i=1;i<tapTimes.length;i++) iv.push(tapTimes[i]-tapTimes[i-1]); iv.sort(function(a,b){return a-b;}); var med=iv[Math.floor(iv.length/2)]; if (med>150&&med<4000) tempo=60000/med; }
+    // tap ripple
+    var tr = el("tapring"); tr.classList.remove("hidden"); tr.style.animation="none"; void tr.offsetWidth; tr.style.animation="tapRingAnim .5s ease-out forwards";
+  }
+  function adjust(n){ countF = Math.max(0, Math.floor(countF)+n); }
+  function resetCounter(stop){
+    countF=0; env=[]; tapTimes=[]; elapsedBase=0; activeChant=0;
+    sessionStart = (running && !stop) ? performance.now() : 0;
+    if (stop){ running=false; if (mode==="auto") stopAudio(); }
+    renderControls();
+  }
+  function switchMode(m){
+    if (m===mode) return;
+    if (running){ elapsedBase=elapsedMs(); running=false; sessionStart=0; if (mode==="auto") stopAudio(); }
+    mode=m; renderControls();
+  }
+  function bankSession(){
+    var c = Math.floor(countF); if (c<=0) return;
+    var wall = Math.floor(elapsedMs()/1000);
+    var activeSec = mode==="auto" ? Math.round(activeChant) : wall;
+    var p = profile(); if (!p.sessions) p.sessions=[];
+    p.sessions.push({ date: todayKey(), count:c, ts:Date.now(), durationSec:wall, activeSec:activeSec, mode:mode });
+    p.sessions = p.sessions.slice(-1000);
+    setProfile(p);
+    resetCounter(true);
+    renderRecord();
+  }
+  function exportRecord(){
+    var p = profile();
+    var blob = new Blob([JSON.stringify({ name:user, exported:new Date().toISOString(), sessions:p.sessions||[] }, null, 2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href=url; a.download = "daimoku_"+user.replace(/[^a-z0-9]+/gi,"_")+".json"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ---------- error helpers ----------
+  function showErr(msg){ var e=el("errEl"); e.textContent=msg; e.classList.remove("hidden"); }
+  function hideErr(){ el("errEl").classList.add("hidden"); }
+
+  // ---------- rendering ----------
+  function renderControls(){
+    var p = el("primaryBtn"), tr = el("tapring");
+    if (mode==="auto"){
+      el("ringBtn").disabled = true; el("ringBtn").style.cursor="default"; tr.classList.add("hidden");
+      p.classList.toggle("paused", running);
+      p.innerHTML = running ? "❚❚ Pause" : "▶ Start chanting";
+    } else {
+      el("ringBtn").disabled = false; el("ringBtn").style.cursor="pointer";
+      p.classList.remove("paused");
+      p.innerHTML = "✋ Tap +1";
+    }
+    document.querySelectorAll("#modeSeg button").forEach(function(b){ b.classList.toggle("on", b.dataset.mode===mode); });
+  }
+
+  function renderRecord(){
+    var s = summarize();
+    el("rToday").textContent = s.today.toLocaleString();
+    el("rAll").textContent = s.all.toLocaleString();
+    el("rTime").textContent = fmtHM(s.measuredSec);
+    el("bankBtn").disabled = Math.floor(countF) <= 0;
+
+    var totalCount = s.all, measuredSec = s.measuredSec;
+    var measuredPace = measuredSec>0 ? totalCount/(measuredSec/60) : 0;
+    var effPace = convPace!=null ? convPace : (measuredPace>0 ? Math.round(measuredPace) : 60);
+    var convSec = effPace>0 ? (totalCount/effPace)*60 : 0;
+    el("convLabel").textContent = "Time for "+totalCount.toLocaleString()+" daimoku at this pace:";
+    el("convPace").textContent = effPace;
+    el("convOut").textContent = fmtHM(convSec);
+    var note;
+    if (convPace!=null) note = "Custom pace. <a href='#' id='useMeasured' style='color:#f3c258'>Use measured average</a> ("+(measuredPace>0?Math.round(measuredPace):"—")+"/min)";
+    else if (measuredPace>0) note = "Based on your measured average of "+Math.round(measuredPace)+"/min across "+fmtHM(measuredSec)+" of timed chanting.";
+    else note = "No timed sessions yet — chant in Listen mode and bank a session to measure your real average.";
+    el("convNote").innerHTML = note;
+    var um = el("useMeasured"); if (um) um.addEventListener("click", function(ev){ ev.preventDefault(); convPace=null; renderRecord(); });
+
+    var list = el("histList"); list.innerHTML="";
+    if (!s.recent.length) { list.innerHTML = "<div style='font-size:.76rem;color:#9990c4;padding:.2rem .9rem .5rem'>Bank your first session and it appears here.</div>"; }
+    else s.recent.forEach(function(se){
+      var row = document.createElement("div"); row.className="hist-row";
+      row.innerHTML = "<div style='font-size:.78rem;color:#cfc8ea'>"+se.date+(se.mode==="tap"?" · tap":"")+"</div>"+
+        "<div style='display:flex;gap:14px' class='tnum'><span style='font-size:.8rem;font-weight:600'>"+(se.count||0).toLocaleString()+"</span><span style='font-size:.78rem;color:#9990c4;min-width:44px;text-align:right'>"+fmtHM(sessDur(se))+"</span></div>";
+      list.appendChild(row);
+    });
+  }
+
+  function renderGoalChips(){
+    var box = el("goalChips"); box.innerHTML="";
+    PRESETS.forEach(function(pn){
+      var b=document.createElement("button"); b.className="chip"+(goal===pn?" on":""); b.textContent=pn.toLocaleString();
+      b.addEventListener("click", function(){ goal = goal===pn?0:pn; renderGoalChips(); el("goalClear").classList.toggle("hidden", goal===0); });
+      box.appendChild(b);
+    });
+  }
+
+  // ---------- 10Hz UI tick ----------
+  setInterval(function(){
+    if (!user) return;
+    var count = Math.floor(countF);
+    el("countEl").textContent = count.toLocaleString();
+    el("roundsEl").textContent = Math.floor(count/BEADS);
+    el("paceEl").textContent = Math.round(tempo);
+    el("timeEl").textContent = fmtTime(Math.floor(elapsedMs()/1000));
+    renderRing(count);
+
+    var statusEl = el("statusEl");
+    if (calibrating) statusEl.textContent="Listening to the room…";
+    else if (mode==="tap") statusEl.textContent = running ? "Counting your taps" : "Tap the ring to begin";
+    else statusEl.textContent = running ? (voice ? "Hearing you" : "Listening…") : "Paused";
+    statusEl.style.color = voice ? "#f8a6c0" : "#9990c4";
+
+    var g = el("glow");
+    g.style.transform = "scale("+(0.78+level*0.55)+")";
+    g.style.opacity = running ? (0.22+level*0.5) : 0.12;
+
+    el("meterFill").style.width = Math.min(100, level*100)+"%";
+    el("meterFill").style.background = voice ? "linear-gradient(90deg,#f8a6c0,#f3c258)" : "rgba(243,194,88,.5)";
+    el("meterThr").style.left = (sensitivity*100)+"%";
+    el("sensState").textContent = mode==="auto" ? (voice?"hearing you":"quiet") : "tap mode";
+
+    if (goal>0){ el("goalLine").classList.remove("hidden"); el("goalLine").textContent = "of "+goal.toLocaleString()+" • "+Math.round(Math.min(1,count/goal)*100)+"%"; }
+    else el("goalLine").classList.add("hidden");
+
+    el("bankBtn").disabled = count<=0;
+  }, 100);
+
+  // ---------- wire events ----------
+  document.querySelectorAll("#modeSeg button").forEach(function(b){ b.addEventListener("click", function(){ switchMode(b.dataset.mode); }); });
+  el("ringBtn").addEventListener("click", function(){ handleTap(); });
+  el("primaryBtn").addEventListener("click", function(){ mode==="auto" ? toggleRun() : handleTap(); });
+  el("minusBtn").addEventListener("click", function(){ adjust(-1); });
+  el("plusBtn").addEventListener("click", function(){ adjust(1); });
+  el("resetBtn").addEventListener("click", function(){ resetCounter(true); });
+  el("tuneBtn").addEventListener("click", function(){ var p=el("tunePanel"); p.classList.toggle("hidden"); el("tuneBtn").classList.toggle("on", !p.classList.contains("hidden")); });
+  el("sensRng").addEventListener("input", function(e){ sensitivity = parseFloat(e.target.value); });
+  document.querySelectorAll("#paceSeg button").forEach(function(b){ b.addEventListener("click", function(){
+    paceMode = b.dataset.pace;
+    document.querySelectorAll("#paceSeg button").forEach(function(x){ x.classList.toggle("on", x.dataset.pace===paceMode); });
+    el("manualWrap").classList.toggle("hidden", paceMode!=="manual");
+    el("autoHint").classList.toggle("hidden", paceMode==="manual");
+    if (paceMode==="manual") tempo = manualTempo;
+  }); });
+  el("manualRng").addEventListener("input", function(e){ manualTempo = parseInt(e.target.value); el("manualHint").textContent = manualTempo+" repetitions per minute (≈ "+(60/manualTempo).toFixed(2)+"s each). Lock this if the room is noisy and auto-pace drifts."; if (paceMode==="manual") tempo=manualTempo; });
+  el("goalClear").addEventListener("click", function(){ goal=0; renderGoalChips(); el("goalClear").classList.add("hidden"); });
+  el("recToggle").addEventListener("click", function(){ var d=el("recDetail"); d.classList.toggle("hidden"); el("recToggle").innerHTML = "🕐 Time &amp; history "+(d.classList.contains("hidden")?"▾":"▴"); renderRecord(); });
+  el("bankBtn").addEventListener("click", function(){ bankSession(); });
+  el("convMinus").addEventListener("click", function(){ var s=summarize(); var mp=s.measuredSec>0?Math.round(s.all/(s.measuredSec/60)):60; var cur=convPace!=null?convPace:(mp||60); convPace=Math.max(20,cur-5); renderRecord(); });
+  el("convPlus").addEventListener("click", function(){ var s=summarize(); var mp=s.measuredSec>0?Math.round(s.all/(s.measuredSec/60)):60; var cur=convPace!=null?convPace:(mp||60); convPace=Math.min(120,cur+5); renderRecord(); });
+  el("exportBtn").addEventListener("click", function(){ exportRecord(); });
+  el("switchBtn").addEventListener("click", function(){ if (running){ if(mode==="auto") stopAudio(); running=false; sessionStart=0; } openOverlay(); });
+
+  // ---------- profile / onboarding ----------
+  function enterApp(name){
+    user = name;
+    if (!DB.people[user]) { DB.people[user] = { sessions: [], created: Date.now() }; }
+    DB.last = user; saveAll(DB);
+    // reset live session
+    countF=0; activeChant=0; elapsedBase=0; sessionStart=0; running=false; convPace=null; goal=0; tempo=60; level=0;
+    el("whoName").textContent = user;
+    var av = el("whoAvatar"); av.textContent = initial(user); av.style.background = colorFor(user);
+    closeOverlay();
+    renderControls(); renderGoalChips(); renderRecord();
+    el("app").setAttribute("aria-hidden","false");
+  }
+  function renderPeople(){
+    var names = Object.keys(DB.people || {});
+    var sec = el("peopleSection"), list = el("peopleList");
+    if (!names.length){ sec.classList.add("hidden"); return; }
+    sec.classList.remove("hidden"); list.innerHTML="";
+    names.sort(function(a,b){ return (DB.people[b].created||0)-(DB.people[a].created||0); });
+    names.forEach(function(nm){
+      var ss = DB.people[nm].sessions || [];
+      var total = ss.reduce(function(a,s){return a+(s.count||0);},0);
+      var row = document.createElement("div"); row.className="person";
+      row.innerHTML = "<div class='avatar' style='background:"+colorFor(nm)+"'>"+initial(nm)+"</div>"+
+        "<div><div class='pname'>"+nm+"</div><div class='pmeta'>"+total.toLocaleString()+" daimoku</div></div>"+
+        "<button class='del' data-del='"+encodeURIComponent(nm)+"'>remove</button>";
+      row.addEventListener("click", function(e){ if (e.target.dataset.del!==undefined) return; enterApp(nm); });
+      list.appendChild(row);
+    });
+    list.querySelectorAll(".del").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var nm = decodeURIComponent(btn.dataset.del);
+        if (confirm("Remove "+nm+" and their record from this device? This cannot be undone.")) { delete DB.people[nm]; if (DB.last===nm) DB.last=null; saveAll(DB); renderPeople(); }
+      });
+    });
+  }
+  function openOverlay(){ el("overlay").style.display="flex"; el("nameInput").value=""; el("createBtn").disabled=true; renderPeople(); setTimeout(function(){ el("nameInput").focus(); },50); }
+  function closeOverlay(){ el("overlay").style.display="none"; }
+
+  el("nameInput").addEventListener("input", function(e){ el("createBtn").disabled = e.target.value.trim().length===0; });
+  el("nameInput").addEventListener("keydown", function(e){ if (e.key==="Enter" && e.target.value.trim()){ enterApp(e.target.value.trim()); } });
+  el("createBtn").addEventListener("click", function(){ var v=el("nameInput").value.trim(); if (v) enterApp(v); });
+
+  el("storeNote").textContent = hasLS ? "" : "Note: this browser isn't saving records between visits, so totals reset when you close.";
+
+  // ---------- PWA: build icon + manifest in-page (single file) ----------
+  (function setupPWA(){
+    try {
+      var size=512, cv=document.createElement("canvas"); cv.width=size; cv.height=size;
+      var x=cv.getContext("2d");
+      x.fillStyle="#141029"; x.fillRect(0,0,size,size);
+      var g=x.createRadialGradient(size/2,size*0.42,10,size/2,size*0.42,size*0.55);
+      g.addColorStop(0,"rgba(243,194,88,.45)"); g.addColorStop(1,"rgba(243,194,88,0)");
+      x.fillStyle=g; x.fillRect(0,0,size,size);
+      var cx=size/2, cy=size/2, R=size*0.34, N=36;
+      for (var i=0;i<N;i++){ var a=(-90+i*(360/N))*Math.PI/180; var bx=cx+R*Math.cos(a), by=cy+R*Math.sin(a);
+        x.beginPath(); x.arc(bx,by,size*0.022,0,Math.PI*2);
+        x.fillStyle = i<N*0.62 ? "#f3c258" : "rgba(255,255,255,.18)"; x.fill(); }
+      x.beginPath(); x.arc(cx,cy,size*0.05,0,Math.PI*2); x.fillStyle="#f8a6c0"; x.fill();
+      var png = cv.toDataURL("image/png");
+      var ati = el("appleIcon"); if (ati) ati.href = png;
+      var manifest = { name:"Daimoku", short_name:"Daimoku", start_url:".", scope:".", display:"standalone", orientation:"portrait", background_color:"#0c0a1c", theme_color:"#0c0a1c", icons:[{src:png,sizes:"512x512",type:"image/png",purpose:"any"},{src:png,sizes:"512x512",type:"image/png",purpose:"maskable"}] };
+      var blob = new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"});
+      var ml = el("manifestLink"); if (ml) ml.href = URL.createObjectURL(blob);
+    } catch(e){}
+  })();
+
+  var deferredPrompt = null, installDismissed = false;
+  try { installDismissed = localStorage.getItem("daimoku_install_dismiss")==="1"; } catch(e){}
+  function showInstallBar(text, kind){ if (installDismissed) return; el("installText").textContent=text; el("installBtn").style.display = kind==="prompt" ? "" : "none"; el("installBar").classList.remove("hidden"); }
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt=e; showInstallBar("Install Daimoku as an app","prompt"); });
+  window.addEventListener("appinstalled", function(){ el("installBar").classList.add("hidden"); });
+  el("installBtn").addEventListener("click", function(){ if (deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function(){ deferredPrompt=null; el("installBar").classList.add("hidden"); }); } });
+  el("installClose").addEventListener("click", function(){ installDismissed=true; try{localStorage.setItem("daimoku_install_dismiss","1");}catch(e){} el("installBar").classList.add("hidden"); });
+  (function iosHint(){
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone===true;
+    if (isIOS && !standalone) showInstallBar("Install: tap Share, then Add to Home Screen","ios");
+  })();
+
+  // ---------- boot ----------
+  if (DB.last && DB.people[DB.last]) { enterApp(DB.last); }
+  else openOverlay();
+
+})();
+</script>
+</body>
+</html>
